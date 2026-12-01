@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restaurant Launch Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8421b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f7f0e3;--card:#fffaf0;--ink:#2a1d14;--mute:#7a6a5a;--line:#e2d3bb;--acc:#c8421b;--acc2:#e9a21b;--ok:#2f7d4f;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1511;--card:#271e18;--ink:#f3e8d6;--mute:#b3a28c;--line:#42342a;--acc:#ef7a4f;--acc2:#f0b84a;--ok:#6cc38b;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1511;--card:#271e18;--ink:#f3e8d6;--mute:#b3a28c;--line:#42342a;--acc:#ef7a4f;--acc2:#f0b84a;--ok:#6cc38b;--bad:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0 0 .4em;line-height:1.15}
+header{padding:28px 20px 8px;max-width:980px;margin:auto}
+header h1{font-size:clamp(30px,6vw,52px);font-weight:800}
+header h1 span{color:var(--acc)}
+header p{color:var(--mute);max-width:60ch;margin:.3em 0 0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--line);margin-top:14px}
+nav div{max-width:980px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 14px}
+nav button{white-space:nowrap;border:1px solid transparent;background:none;color:var(--mute);padding:8px 14px;border-radius:99px;font:600 14px inherit;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg)}
+main{max-width:980px;margin:auto;padding:18px 14px 60px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mute);font-weight:600}
+input,select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.stat{border-left:4px solid var(--acc2);padding:4px 12px}
+.stat b{display:block;font:800 26px Fraunces,Georgia,serif}.stat small{color:var(--mute)}
+.tag{display:inline-block;font:700 11px "Instrument Sans";letter-spacing:.06em;padding:2px 8px;border-radius:99px;background:var(--acc2);color:#2a1d14;margin-left:6px;vertical-align:middle}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th{text-align:left;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td,th{padding:6px 6px;border-bottom:1px solid var(--line)}td input{margin:0;padding:6px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px inherit;cursor:pointer;margin:4px 6px 0 0}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.alloc{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:10px 0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mute{color:var(--mute);font-size:13px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line)}.chk input{width:auto;margin-top:5px}
+.note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:20px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}.toolbar select{width:auto;margin:4px 6px 0 0}
+@media print{nav,.toolbar,button,select.lang{display:none!important}section{display:block!important}:root:root:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#ccc}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<h1>Open <span>smart.</span><br>Run lean.</h1>
+<p>A step-by-step planner for new restaurant owners anywhere: set your budget, stock only what sells, price against rivals, launch in 90 days and grow with low-cost tests.</p>
+<div class="toolbar"><select id="lang" class="lang" aria-label="Language"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="ar">العربية</option></select><button class="btn" onclick="share()">Share</button><button class="btn alt" onclick="window.print()">Download plan (PDF)</button><button class="btn" id="inst" style="display:none">Install app</button></div>
+</header>
+<nav><div id="tabs"></div></nav>
+<main>
+
+<section id="s0"><div class="card">
+<h2>1 · Your restaurant</h2>
+<div class="grid">
+<label>Restaurant name<input id="name" value="My Restaurant"></label>
+<label>Country / region<select id="country"></select></label>
+<label>Currency<select id="cur"></select></label>
+<label>Cuisine<input id="cuisine" value="Regional cuisine"></label>
+<label>Format<select id="fmt"><option>Full-service</option><option>Fast casual</option><option>Café</option><option>Cloud kitchen</option><option>Food truck</option></select></label>
+<label>Seats<input id="seats" type="number" value="40"></label>
+<label>Avg spend per guest<input id="ticket" type="number" value="18"></label>
+<label>Guests per seat per day<input id="turns" type="number" step="0.1" value="1.5"></label>
+<label>Open days per month<input id="days" type="number" value="28"></label>
+<label>Total startup budget<input id="budget" type="number" value="60000"></label>
+</div>
+<button class="btn" onclick="example()">Load example: Gujarati thali, Chicago</button>
+<button class="btn alt" onclick="reset()">Reset</button>
+<p class="mute">Your inputs are saved only in this browser. Regional cost levels are rough <span class="tag">ESTIMATE</span> starting points; replace them with real local quotes.</p>
+</div></section>
+
+<section id="s1">
+<div class="card"><h2>Targets &amp; capacity</h2>
+<div class="grid">
+<label>Orders per year (goal)<input id="orders" type="number" value="30000"></label>
+<label>Marketing + test spend per quarter<input id="qspend" type="number" value="2000"></label>
+<label>Staff per shift<input id="staff" type="number" value="4"></label>
+<label>Wage per hour<input id="wage" type="number" value="15"></label>
+<label>Open hours per day<input id="hrs" type="number" value="12"></label>
+<label>Orders per 15 min the kitchen can make<input id="cap15" type="number" step="0.5" value="4"></label>
+</div><br><div class="grid" id="tgo"></div>
+<p class="mute">Assumes 365 open days, one customer per order, and every staff member on for every open hour. Measure real peak speed and replace the estimate.</p></div>
+<div class="card"><h2>2 · Affordable budget <span class="tag">ESTIMATE</span></h2>
+<div class="alloc" id="alloc"></div><div class="scroll"><table id="bt"></table></div>
+<p class="mute" id="bnote"></p></div>
+<div class="card"><h2>Monthly economics &amp; break-even</h2>
+<div class="grid">
+<label>Food cost % of sales<input id="food" type="number" value="30"></label>
+<label>Labor cost % of sales<input id="labor" type="number" value="28"></label>
+<label>Rent per month<input id="rent" type="number" value="4500"></label>
+<label>Utilities + other fixed<input id="fixed" type="number" value="2500"></label>
+<label>Marketing per month<input id="mkt" type="number" value="500"></label>
+</div><br><div class="grid" id="econ"></div></div></section>
+
+<section id="s2">
+<div class="card"><h2>3 · Optimal inventory <span class="tag">ESTIMATE</span></h2>
+<p class="mute">Stock only what you can sell before it spoils. Par = daily use × (lead time + safety days).</p>
+<div class="scroll"><table id="inv"></table></div><button class="btn alt" onclick="addInv()">+ Ingredient</button></div>
+<div class="card"><h2>Menu engineering</h2>
+<p class="mute">Enter price, plate cost and units sold per week. Keep Stars, reprice Puzzles, simplify Dogs.</p>
+<div class="scroll"><table id="menu"></table></div><button class="btn alt" onclick="addMenu()">+ Dish</button>
+<p id="menuSum" class="mute"></p></div></section>
+
+<section id="s3"><div class="card"><h2>4 · Competitors</h2>
+<p class="mute">Visit or order from 3–5 nearby rivals. Record real prices and ratings.</p>
+<div class="scroll"><table id="comp"></table></div><button class="btn alt" onclick="addComp()">+ Competitor</button>
+<div id="compSum" style="margin-top:12px"></div></div></section>
+
+<section id="s4">
+<div class="card"><h2>5 · 90-day launch plan</h2><div class="bar"><i id="pbar"></i></div><p class="mute" id="ptxt"></p><div id="plan"></div></div>
+<div class="card"><h2>Low-cost growth experiments</h2><div id="exp"></div></div></section>
+
+<section id="s5"><div class="card"><h2>6 · Weekly scoreboard</h2>
+<p class="mute">Log one row each week. Compare like with like before judging a campaign.</p>
+<div class="scroll"><table id="kpi"></table></div><button class="btn alt" onclick="addKpi()">+ Week</button>
+<div id="kpiSum" style="margin-top:10px"></div></div></section>
+
+<p class="note">Privacy: your entries stay in this browser. Nothing is sent to any server.</p>
+<p class="note">Planning aid, not financial, legal or tax advice. Confirm licences, food-safety and labor rules with your local authority.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const TABS=["Restaurant","Budget","Inventory & Menu","Competitors","Launch & Growth","Scoreboard"];
+const REG={"United States":["USD",1],"Canada":["CAD",.9],"United Kingdom":["GBP",.9],"Ireland":["EUR",.9],"Germany":["EUR",.85],"France":["EUR",.85],"UAE":["AED",1],"Singapore":["SGD",1.1],"Australia":["AUD",1],"India":["INR",.25],"Nigeria":["NGN",.2],"Kenya":["KES",.25],"South Africa":["ZAR",.35],"Brazil":["BRL",.4],"Mexico":["MXN",.4],"Philippines":["PHP",.25],"Other":["USD",.6]};
+const CURS=["USD","CAD","GBP","EUR","AED","SGD","AUD","INR","NGN","KES","ZAR","BRL","MXN","PHP","JPY","CNY"];
+const IDS=["name","country","cur","cuisine","fmt","seats","ticket","turns","days","budget","food","labor","rent","fixed","mkt","orders","qspend","staff","wage","hrs","cap15"];
+const PLAN=[["Days 1–30 · Validate",["Write a one-sentence concept and target customer","Visit 3–5 competitors and record prices","Confirm licences, food-safety and health permits locally","Get 3 supplier quotes for each top ingredient","Test every dish and cost each recipe","Negotiate lease; avoid heavy fit-out debt"]],
+["Days 31–60 · Build",["Buy equipment used or leased where safe","Set menu of 12–20 items with shared ingredients","Set up POS and simple inventory counts","Hire and train core staff on standard recipes","Claim Google Business profile and take real photos","Soft-launch with friends, family and community groups"]],
+["Days 61–90 · Launch & learn",["Open with limited menu and fixed hours","Ask every guest for feedback and a review","Track weekly sales, orders, spend, waste","Run one growth experiment at a time","Review menu mix; cut Dogs, promote Stars","Decide: continue, adjust or stop each test"]]];
+const EXP=[["Google Business + photos + review ask","≈0","Reviews, calls, direction requests"],["Local community and cultural groups, WhatsApp/Facebook","≈0","New guests who mention the group"],["Office or school lunch partnerships","Low","Orders per partner per week"],["First-visit offer capped at your max discount","Low","New-guest count, margin after discount"],["Loyalty stamp or return voucher","Low","Repeat rate within 30 days"],["Lunch combo to lift average spend","Low","Avg order value, food cost %"],["Direct ordering link instead of 30% platform fees","Low","Share of direct orders"],["Catering and party trays","Low","Quotes sent, orders won"]];
+const BUD=[["Kitchen equipment",24,"Buy used; lease big items"],["Fit-out & décor",16,"Keep the layout simple; paint over rebuild"],["Licences, deposits, legal",8,"Local rules vary"],["Opening inventory",7,"Order small; weekly"],["Launch marketing",8,"Community first, ads last"],["POS, website, tech",5,"Free/cheap tools first"],["Working-capital reserve",32,"Cover 3 months of losses"]];
+const COL=["#c8421b","#e9a21b","#7a6a5a","#2f7d4f","#8e5a9b","#3a7ca5","#2a1d14"];
+let S={inv:[["Rice (kg)",1.6,10,3,2,60],["Flour (kg)",1,12,2,2,90],["Vegetables (kg)",2.5,15,1,1,4],["Cooking oil (L)",3,5,3,2,120],["Yogurt (kg)",2.2,6,2,1,10]],
+menu:[["Thali plate",16,5.2,90],["Samosa (2)",6,1.4,70],["Dhokla",7,1.8,25],["Lassi",4,.9,60],["Special curry",18,8.5,18]],
+comp:[["Rival A",17,4.3,.5],["Rival B",21,4.6,1.2],["Rival C",14,4.0,.8]],
+kpi:[["Wk 1",1500,120],["Wk 2",1900,150]],chk:{}};
+function save(){try{const o={S};IDS.forEach(i=>o[i]=$(i).value);localStorage.setItem("rlp",JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem("rlp")||"null");if(o){S=o.S;IDS.forEach(i=>{if(o[i]!=null)$(i).value=o[i]})}}catch(e){}}
+const n=i=>+$(i).value||0;
+const M=v=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:$("cur").value,maximumFractionDigits:0}).format(v)}catch(e){return Math.round(v)}};
+function tabs(){$("tabs").innerHTML=TABS.map((t,i)=>`<button onclick="go(${i})" id="t${i}">${i+1}. <span>${t}</span></button>`).join("");go(0)}
+function go(k){TABS.forEach((_,i)=>{$("s"+i).classList.toggle("on",i==k);$("t"+i).classList.toggle("on",i==k)});scrollTo(0,0)}
+function cell(g,r,c,t="number"){return `<td><input type="${t}" step="any" value="${S[g][r][c]}" onchange="S['${g}'][${r}][${c}]=${t=="number"?"+this.value":"this.value"};calc()"></td>`}
+function del(g,r){S[g].splice(r,1);calc()}
+function addInv(){S.inv.push(["New item",1,5,2,1,30]);calc()}
+function addMenu(){S.menu.push(["New dish",10,3,10]);calc()}
+function addComp(){S.comp.push(["Rival",15,4,1]);calc()}
+function addKpi(){S.kpi.push(["Wk "+(S.kpi.length+1),0,0]);calc()}
+function calc(){
+ // budget
+ const B=n("budget");let t="<tr><th>Item</th><th>Share</th><th>Amount</th><th>Lean tip</th></tr>";
+ BUD.forEach((b,i)=>t+=`<tr><td>${b[0]}</td><td>${b[1]}%</td><td>${M(B*b[1]/100)}</td><td class="mute">${b[2]}</td></tr>`);
+ $("bt").innerHTML=t;$("alloc").innerHTML=BUD.map((b,i)=>`<div title="${b[0]}" style="width:${b[1]}%;background:${COL[i]}"></div>`).join("");
+ $("bnote").textContent="Keep 3 months of cash in reserve before you spend the rest. Region cost level for "+$("country").value+": "+REG[$("country").value][1]+"× the US.";
+ // economics
+ const rev=n("seats")*n("turns")*n("days")*n("ticket"),food=rev*n("food")/100,lab=rev*n("labor")/100,fx=n("rent")+n("fixed")+n("mkt"),prof=rev-food-lab-fx;
+ const cm=1-(n("food")+n("labor"))/100,be=cm>0?fx/cm:0,perDay=n("ticket")&&n("days")?be/n("days")/n("ticket"):0;
+ const st=(a,b,c="")=>`<div class="stat"><b class="${c}">${a}</b><small>${b}</small></div>`;
+ $("econ").innerHTML=st(M(rev),"Monthly sales <span class='tag'>ESTIMATE</span>")+st(M(prof),"Monthly profit",prof>=0?"ok":"bad")+st(M(be),"Break-even sales / month")+st(Math.ceil(perDay)+" guests","Break-even per open day")+st(Math.round((n("food")+n("labor")))+"%","Prime cost (target ≤ 60–65%)",n("food")+n("labor")>65?"bad":"ok")+st(prof>0&&B?Math.ceil(B*BUD.slice(0,6).reduce((a,b)=>a+b[1],0)/100/prof)+" mo":"–","Payback on spend (excl. reserve)");
+ const od=n("orders")/365,hh=n("hrs")||12,p15=od/hh/4,lc=n("staff")*n("wage")*hh,spo=n("qspend")*4/(n("orders")||1),lp=od*n("ticket")?lc/(od*n("ticket"))*100:0;
+ $("tgo").innerHTML=st(Math.round(n("orders")/4).toLocaleString(),"Orders per quarter")+st(Math.round(od)+" / day","Orders needed per day")+st(p15.toFixed(1),"Orders needed per 15 min")+st((p15/(n("cap15")||1)).toFixed(1)+"×","Needed vs your capacity estimate",p15>n("cap15")?"bad":"ok")+st(M(lc),"Labor per day")+st(M(lc*30),"Labor per month")+st(M(spo),"Spend budget per order")+st(lp.toFixed(0)+"%","Labor % of sales at your avg spend",lp>35?"bad":"ok");
+ // inventory
+ let h="<tr><th>Item</th><th>Cost/unit</th><th>Daily use</th><th>Lead days</th><th>Safety days</th><th>Shelf life d</th><th>Par stock</th><th>Reorder at</th><th>Status</th><th></th></tr>";
+ S.inv.forEach((r,i)=>{const par=r[2]*(r[3]+r[4]),ro=r[2]*(r[3]+r[4]/2),days=r[3]+r[4],bad=days>r[5];
+ h+=`<tr>${cell("inv",i,0,"text")}${cell("inv",i,1)}${cell("inv",i,2)}${cell("inv",i,3)}${cell("inv",i,4)}${cell("inv",i,5)}<td>${par.toFixed(1)}</td><td>${ro.toFixed(1)}</td><td class="${bad?"bad":"ok"}">${bad?"Cover exceeds shelf life: order smaller, more often":"OK"}</td><td><button class="btn alt" onclick="del('inv',${i})">✕</button></td></tr>`});
+ const val=S.inv.reduce((a,r)=>a+r[1]*r[2]*(r[3]+r[4]),0);
+ $("inv").innerHTML=h+`<tr><td colspan="10" class="mute">Opening stock value at par: ${M(val)}</td></tr>`;
+ // menu
+ const tot=S.menu.reduce((a,r)=>a+r[3],0)||1,avgCM=S.menu.reduce((a,r)=>a+(r[1]-r[2])*r[3],0)/tot,thr=.7/Math.max(S.menu.length,1);
+ let m="<tr><th>Dish</th><th>Price</th><th>Cost</th><th>Sold/wk</th><th>Food %</th><th>Margin</th><th>Class</th><th>Action</th><th></th></tr>";
+ S.menu.forEach((r,i)=>{const mg=r[1]-r[2],pop=r[3]/tot>=thr,hi=mg>=avgCM,c=pop&&hi?["Star","Protect & promote"]:pop?["Plowhorse","Raise price slightly or trim portion"]:hi?["Puzzle","Feature it, rename, reposition"]:["Dog","Simplify or drop"];
+ m+=`<tr>${cell("menu",i,0,"text")}${cell("menu",i,1)}${cell("menu",i,2)}${cell("menu",i,3)}<td class="${r[2]/r[1]>.35?"bad":""}">${r[1]?Math.round(r[2]/r[1]*100):0}%</td><td>${M(mg)}</td><td><b>${c[0]}</b></td><td class="mute">${c[1]}</td><td><button class="btn alt" onclick="del('menu',${i})">✕</button></td></tr>`});
+ $("menu").innerHTML=m;$("menuSum").textContent="Average margin per dish sold: "+M(avgCM)+". Popularity threshold: "+(thr*100).toFixed(0)+"% of sales per dish. Test price changes on one item at a time.";
+ // competitors
+ let c="<tr><th>Rival</th><th>Avg spend</th><th>Rating</th><th>Distance km</th><th></th></tr>";
+ S.comp.forEach((r,i)=>c+=`<tr>${cell("comp",i,0,"text")}${cell("comp",i,1)}${cell("comp",i,2)}${cell("comp",i,3)}<td><button class="btn alt" onclick="del('comp',${i})">✕</button></td></tr>`);
+ $("comp").innerHTML=c;
+ const ap=S.comp.reduce((a,r)=>a+r[1],0)/(S.comp.length||1),ar=S.comp.reduce((a,r)=>a+r[2],0)/(S.comp.length||1),d=(n("ticket")/ap-1)*100;
+ $("compSum").innerHTML=S.comp.length?`<div class="grid">${st(M(ap),"Rival average spend")}${st(ar.toFixed(1)+"★","Rival average rating")}${st((d>=0?"+":"")+d.toFixed(0)+"%","Your price vs rivals",Math.abs(d)>20?"bad":"ok")}</div><p>${d>15?"You are priced well above rivals: make sure portion, service or authenticity visibly justifies it.":d<-15?"You are well below rivals: check margins; you may be leaving money on the table.":"You are priced in line with the market. Win on a clear difference: taste, speed, value or story."} Beat the best rating (${Math.max(...S.comp.map(r=>r[2])).toFixed(1)}★) by asking every happy guest for a review.</p>`:"";
+ // plan
+ let p="",done=0,all=0;PLAN.forEach((g,gi)=>{p+=`<h3>${g[0]}</h3>`;g[1].forEach((x,xi)=>{const k=gi+"-"+xi;all++;if(S.chk[k])done++;p+=`<label class="chk" style="color:var(--ink);font-weight:400"><input type="checkbox" ${S.chk[k]?"checked":""} onchange="S.chk['${k}']=this.checked;calc()">${x}</label>`})});
+ $("plan").innerHTML=p;$("pbar").style.width=done/all*100+"%";$("ptxt").textContent=done+" of "+all+" steps done";
+ $("exp").innerHTML=`<div class="scroll"><table><tr><th>Experiment</th><th>Cost</th><th>Measure</th></tr>${EXP.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td class="mute">${e[2]}</td></tr>`).join("")}</table></div><p class="mute">Run one test at a time for 2–4 weeks. Write the baseline, the target and a stop rule first. Never trade away food safety or quality for growth.</p>`;
+ // kpi
+ let k="<tr><th>Week</th><th>Net sales</th><th>Orders</th><th>Avg order</th><th>Change</th><th></th></tr>";
+ S.kpi.forEach((r,i)=>{const a=r[2]?r[1]/r[2]:0,pv=i&&S.kpi[i-1][1]?(r[1]/S.kpi[i-1][1]-1)*100:null;
+ k+=`<tr>${cell("kpi",i,0,"text")}${cell("kpi",i,1)}${cell("kpi",i,2)}<td>${M(a)}</td><td class="${pv>=0?"ok":"bad"}">${pv==null?"–":(pv>=0?"+":"")+pv.toFixed(0)+"%"}</td><td><button class="btn alt" onclick="del('kpi',${i})">✕</button></td></tr>`});
+ $("kpi").innerHTML=k;const tw=S.kpi.reduce((a,r)=>a+r[1],0);
+ $("kpiSum").innerHTML=`<p class="mute">Total logged: ${M(tw)}. Weekly break-even needs about ${M(be*12/52)}. Judge growth by orders and contribution, not sales alone.</p>`;
+ save();applyLang()}
+function example(){S.inv=[["Rice (kg)",1.8,8,3,2,60],["Chickpea flour (kg)",2.2,6,3,2,90],["Vegetables (kg)",2.8,14,1,1,4],["Ghee/oil (L)",6,3,3,2,120],["Yogurt (kg)",2.4,6,2,1,10]];
+ S.menu=[["Gujarati thali",17,5.6,85],["Samosa (2)",6,1.4,60],["Dhokla",7,1.8,22],["Masala chai",3.5,.6,70],["Special undhiyu",19,8.8,14]];
+ S.comp=[["Indian buffet A",16,4.2,2],["Curry house B",22,4.5,3],["Quick lunch C",13,3.9,1.5]];
+ Object.entries({name:"Rahul’s Kitchen",country:"United States",cur:"USD",cuisine:"Gujarati Indian thali",seats:50,ticket:17,turns:5.5,days:30,budget:100000,food:32,labor:31,rent:5000,fixed:2500,mkt:2000,orders:100000,qspend:25000,staff:6,wage:20,hrs:12,cap15:2}).forEach(([i,v])=>$(i).value=v);calc()}
+function reset(){try{localStorage.removeItem("rlp")}catch(e){}location.reload()}
+$("country").innerHTML=Object.keys(REG).map(c=>`<option>${c}</option>`).join("");
+$("cur").innerHTML=CURS.map(c=>`<option>${c}</option>`).join("");
+load();
+$("country").addEventListener("change",()=>{const r=REG[$("country").value];$("cur").value=r[0];$("rent").value=Math.round(4500*r[1]);$("fixed").value=Math.round(2500*r[1]);$("ticket").value=Math.round(18*Math.max(r[1],.5));$("budget").value=Math.round(60000*r[1]);calc()});
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",()=>{if(e.closest("table")==null)calc()}));
+const K=["Restaurant","Budget","Inventory & Menu","Competitors","Launch & Growth","Scoreboard","1 · Your restaurant","2 · Affordable budget","Monthly economics & break-even","3 · Optimal inventory","Menu engineering","4 · Competitors","5 · 90-day launch plan","Low-cost growth experiments","6 · Weekly scoreboard","Restaurant name","Country / region","Seats","Total startup budget","Reset","Share","Download plan (PDF)","Item","Price","Orders","Net sales","Privacy: your entries stay in this browser. Nothing is sent to any server.","Planning aid, not financial, legal or tax advice. Confirm licences, food-safety and labor rules with your local authority.","A step-by-step planner for new restaurant owners anywhere: set your budget, stock only what sells, price against rivals, launch in 90 days and grow with low-cost tests."];
+const TR={
+es:["Restaurante","Presupuesto","Inventario y menú","Competidores","Lanzamiento y crecimiento","Marcador","1 · Tu restaurante","2 · Presupuesto asequible","Economía mensual y punto de equilibrio","3 · Inventario óptimo","Ingeniería de menú","4 · Competidores","5 · Plan de lanzamiento de 90 días","Experimentos de crecimiento de bajo costo","6 · Marcador semanal","Nombre del restaurante","País / región","Asientos","Presupuesto total de inicio","Reiniciar","Compartir","Descargar plan (PDF)","Artículo","Precio","Pedidos","Ventas netas","Privacidad: tus datos se quedan en este navegador. No se envía nada a ningún servidor.","Guía de planificación, no asesoría financiera, legal ni fiscal. Confirma licencias y normas sanitarias y laborales con tu autoridad local.","Una guía paso a paso para nuevos dueños de restaurantes en cualquier lugar: define tu presupuesto, compra solo lo que se vende, compara precios con la competencia, lanza en 90 días y crece con pruebas de bajo costo."],
+fr:["Restaurant","Budget","Stock et menu","Concurrents","Lancement et croissance","Tableau de bord","1 · Votre restaurant","2 · Budget abordable","Économie mensuelle et seuil de rentabilité","3 · Stock optimal","Ingénierie de menu","4 · Concurrents","5 · Plan de lancement sur 90 jours","Expériences de croissance à faible coût","6 · Tableau hebdomadaire","Nom du restaurant","Pays / région","Places assises","Budget total de démarrage","Réinitialiser","Partager","Télécharger le plan (PDF)","Article","Prix","Commandes","Ventes nettes","Confidentialité : vos saisies restent dans ce navigateur. Rien n’est envoyé à un serveur.","Outil de planification, pas un conseil financier, juridique ou fiscal. Vérifiez licences, hygiène et droit du travail auprès des autorités locales.","Un guide pas à pas pour les nouveaux restaurateurs, partout : fixez votre budget, ne stockez que ce qui se vend, comparez vos prix aux concurrents, lancez en 90 jours et progressez par de petits tests."],
+hi:["रेस्तरां","बजट","स्टॉक और मेन्यू","प्रतिस्पर्धी","लॉन्च और विकास","स्कोरबोर्ड","1 · आपका रेस्तरां","2 · किफ़ायती बजट","मासिक अर्थशास्त्र और ब्रेक-ईवन","3 · सही इन्वेंटरी","मेन्यू इंजीनियरिंग","4 · प्रतिस्पर्धी","5 · 90 दिन की लॉन्च योजना","कम लागत वाले ग्रोथ प्रयोग","6 · साप्ताहिक स्कोरबोर्ड","रेस्तरां का नाम","देश / क्षेत्र","सीटें","कुल शुरुआती बजट","रीसेट","साझा करें","योजना डाउनलोड करें (PDF)","सामग्री","कीमत","ऑर्डर","शुद्ध बिक्री","गोपनीयता: आपकी जानकारी इसी ब्राउज़र में रहती है। कुछ भी किसी सर्वर को नहीं भेजा जाता।","यह योजना-सहायक है, वित्तीय, कानूनी या कर सलाह नहीं। लाइसेंस, खाद्य-सुरक्षा और श्रम नियम अपने स्थानीय प्राधिकरण से जाँचें।","दुनिया में कहीं भी नए रेस्तरां मालिकों के लिए चरण-दर-चरण गाइड: बजट तय करें, केवल बिकने वाला स्टॉक रखें, प्रतिस्पर्धियों से दाम मिलाएँ, 90 दिन में शुरू करें और कम लागत के प्रयोगों से बढ़ें।"],
+gu:["રેસ્ટોરન્ટ","બજેટ","સ્ટોક અને મેનુ","હરીફો","લોન્ચ અને વૃદ્ધિ","સ્કોરબોર્ડ","1 · તમારી રેસ્ટોરન્ટ","2 · પોસાય તેવું બજેટ","માસિક અર્થતંત્ર અને બ્રેક-ઇવન","3 · યોગ્ય ઇન્વેન્ટરી","મેનુ એન્જિનિયરિંગ","4 · હરીફો","5 · 90 દિવસનો લોન્ચ પ્લાન","ઓછા ખર્ચના ગ્રોથ પ્રયોગો","6 · સાપ્તાહિક સ્કોરબોર્ડ","રેસ્ટોરન્ટનું નામ","દેશ / પ્રદેશ","બેઠકો","કુલ શરૂઆતી બજેટ","રીસેટ","શેર કરો","પ્લાન ડાઉનલોડ કરો (PDF)","વસ્તુ","કિંમત","ઓર્ડર","ચોખ્ખું વેચાણ","ગોપનીયતા: તમારી માહિતી આ બ્રાઉઝરમાં જ રહે છે. કંઈ પણ કોઈ સર્વરને મોકલાતું નથી.","આ આયોજન-સહાય છે, નાણાકીય, કાનૂની કે કર સલાહ નથી. લાઇસન્સ, ખાદ્ય-સુરક્ષા અને શ્રમ નિયમો સ્થાનિક સત્તાધિકારી પાસે ચકાસો.","દુનિયાના કોઈ પણ ખૂણે નવા રેસ્ટોરન્ટ માલિકો માટે પગલે-પગલે માર્ગદર્શિકા: બજેટ નક્કી કરો, જે વેચાય તે જ સ્ટોક કરો, હરીફો સાથે ભાવ સરખાવો, 90 દિવસમાં શરૂ કરો અને ઓછા ખર્ચના પ્રયોગોથી આગળ વધો."],
+ar:["المطعم","الميزانية","المخزون والقائمة","المنافسون","الإطلاق والنمو","لوحة النتائج","1 · مطعمك","2 · ميزانية مناسبة","الاقتصاد الشهري ونقطة التعادل","3 · مخزون مثالي","هندسة القائمة","4 · المنافسون","5 · خطة إطلاق لمدة 90 يومًا","تجارب نمو منخفضة التكلفة","6 · لوحة النتائج الأسبوعية","اسم المطعم","الدولة / المنطقة","المقاعد","إجمالي ميزانية البدء","إعادة ضبط","مشاركة","تنزيل الخطة (PDF)","الصنف","السعر","الطلبات","صافي المبيعات","الخصوصية: تبقى بياناتك في هذا المتصفح ولا يُرسل شيء إلى أي خادم.","أداة تخطيط وليست استشارة مالية أو قانونية أو ضريبية. تأكد من التراخيص وسلامة الغذاء وقوانين العمل لدى الجهة المحلية.","دليل خطوة بخطوة لأصحاب المطاعم الجدد في أي مكان: حدد ميزانيتك، واشترِ ما يُباع فقط، وقارن أسعارك بالمنافسين، وانطلق خلال 90 يومًا، وانمُ بتجارب منخفضة التكلفة."]};
+let LANG="en";const orig=new WeakMap();
+function applyLang(){const d={};if(TR[LANG])K.forEach((k,i)=>d[k]=TR[LANG][i]);const el=document.documentElement;el.lang=LANG;el.dir=LANG=="ar"?"rtl":"ltr";const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(x.parentNode.closest("script,option"))continue;let o=orig.get(x);if(o==null){o=x.nodeValue;orig.set(x,o)}const k=o.trim();x.nodeValue=d[k]?o.replace(k,d[k]):o}}
+async function share(){const u=location.href;try{if(navigator.share){await navigator.share({title:"Restaurant Launch Planner",url:u});return}await navigator.clipboard.writeText(u);alert("Link copied")}catch(e){try{prompt("Copy this link:",u)}catch(_){}}}
+try{LANG=localStorage.getItem("rlp_lang")||(TR[(navigator.language||"en").slice(0,2)]?(navigator.language||"en").slice(0,2):"en")}catch(e){}
+$("lang").value=LANG;
+$("lang").addEventListener("change",()=>{LANG=$("lang").value;try{localStorage.setItem("rlp_lang",LANG)}catch(e){}applyLang()});
+let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").style.display=""});$("inst").onclick=()=>{if(dp){dp.prompt();dp=null;$("inst").style.display="none"}};
+try{if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+tabs();calc();
+</script>
+</body>
+</html>
